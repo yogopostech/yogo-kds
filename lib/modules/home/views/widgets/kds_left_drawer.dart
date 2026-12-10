@@ -207,7 +207,7 @@
 //         color: t.colorScheme.surface,
 //         border: Border(right: BorderSide(color: t.dividerColor)),
 //       ),
-//       // ← LayoutBuilder দিয়ে actual width check করে label দেখাবে
+//       // ← uses LayoutBuilder to check the actual width before showing the label
 //       child: LayoutBuilder(
 //         builder: (context, constraints) {
 //           final showLabel = constraints.maxWidth > 90;
@@ -406,7 +406,7 @@
 //                           letterSpacing: 0.5,
 //                           height: 1.2, // ← line spacing
 //                         ),
-//                         // overflow: TextOverflow.ellipsis,   ← এইটা থাকলে সরাবি, নাহলে দুই লাইন কাটবে
+//                         // overflow: TextOverflow.ellipsis,   ← remove this if present, otherwise the text gets cut at two lines
 //                       ),
 //                     ),
 //                   ],
@@ -632,7 +632,6 @@ class KdsLeftDrawer extends ConsumerWidget {
 
     final ordersState = ref.watch(ordersProvider);
     final openCount = ordersState.open.length;
-    final holdCount = ordersState.hold.length;
 
     return AnimatedContainer(
       duration: const Duration(milliseconds: 220),
@@ -743,7 +742,7 @@ class KdsLeftDrawer extends ConsumerWidget {
             onPressed: () => Navigator.pop(ctx, false),
             child: const Text(
               'Cancel',
-              style: TextStyle(fontWeight: FontWeight.w700,fontSize: 20),
+              style: TextStyle(fontWeight: FontWeight.w700, fontSize: 20),
             ),
           ),
           TextButton(
@@ -753,7 +752,7 @@ class KdsLeftDrawer extends ConsumerWidget {
               style: TextStyle(
                 color: Theme.of(ctx).colorScheme.error,
                 fontWeight: FontWeight.w700,
-                fontSize: 20
+                fontSize: 20,
               ),
             ),
           ),
@@ -762,17 +761,17 @@ class KdsLeftDrawer extends ConsumerWidget {
     );
     if (yes != true) return;
 
-    // 1) backend unpair — device INACTIVE (fail korleo logout cholbe)
+    // 1) backend unpair — device INACTIVE (logout continues even if it fails)
     try {
       await ordersRepository.unpairDevice();
     } catch (e) {
       debugPrint('unpair failed (still logging out locally): $e');
     }
 
-    // 2) socket bondho
+    // 2) close the socket
     SocketService.instance.disconnect();
 
-    // 3) local auth clear (tomar existing provider logic)
+    // 3) local auth clear (your existing provider logic)
     await ref.read(authProvider.notifier).logout();
 
     // 4) pairing screen e

@@ -318,7 +318,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
   @override
   void initState() {
     super.initState();
-    // Settings khulei prothom menu (General / index 0) select — purono selection reset
+    // On opening Settings, select the first menu (General / index 0) — resets the old selection
     WidgetsBinding.instance.addPostFrameCallback((_) {
       ref.read(settingsMenuProvider.notifier).state = 0;
     });

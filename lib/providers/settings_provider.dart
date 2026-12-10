@@ -4,7 +4,7 @@ import 'package:yogo_kds/core/storage/preferences.dart';
 import 'package:yogo_kds/data/repositories/order_repo.dart';
 import '../shared/enums/order_enums.dart';
 
-// ── কোন settings menu selected ───────────────────────────────
+// ── Which settings menu is selected ───────────────────────────────
 // 0=General, 1=Display Modes, 2=Transition Times, 3=Appearance,
 // 4=Fonts & Colors, 5=Screen Communication, 6=Printers
 final settingsMenuProvider = StateProvider<int>((ref) => 0);
@@ -464,11 +464,11 @@ class GeneralSettingsNotifier extends StateNotifier<GeneralSettings> {
 //   final trimmed = name.trim();
 //   if (trimmed.isEmpty) return false;
 
-//   // deviceDbId empty hole API call korei lাভ nei — URL e id thakbe na
+//   // no point calling the API if deviceDbId is empty — the URL would have no id
 //   final dbId = Preferences.deviceDbId;
 //   debugPrint('[RENAME] deviceDbId = "$dbId"');
 //   if (dbId.isEmpty) {
-//     debugPrint('[RENAME] deviceDbId empty — pairing e Mongo id save koro nai');
+//     debugPrint('[RENAME] deviceDbId empty — Mongo id was not saved during pairing');
 //     return false;
 //   }
 
@@ -496,8 +496,8 @@ Future<bool> renameKds(String name) async {
   final trimmed = name.trim();
   if (trimmed.isEmpty) return false;
 
-  // SOBSOMOY /me theke current device id ni — token-er device-ta.
-  // ei vabe stale/bhul id-er jhamela purno bondho hoy.
+  // ALWAYS take the current device id from /me — the token's device.
+  // This fully avoids stale/wrong id problems.
   String dbId = Preferences.deviceDbId;
   try {
     final info = await ordersRepository.fetchDeviceInfo();
@@ -532,7 +532,7 @@ Future<bool> renameKds(String name) async {
   }
 }
 
-  // local-only setters (baki same)
+  // local-only setters (the rest is unchanged)
   void setKdsName(String v) => state = state.copyWith(kdsName: v);
   void setPosSystem(String v) => state = state.copyWith(posSystem: v);
   void setIntegrationType(String v) =>
@@ -602,26 +602,6 @@ extension KdsLayoutX on KdsLayout {
     }
   }
 }
-
-// final kdsLayoutProvider = StateProvider<KdsLayout>((ref) => KdsLayout.grid);
-
-// // ── Screen layout (persisted) ────────────────────────────────
-// const _kKdsLayout = 'kds_layout';
-
-// final kdsLayoutProvider = StateProvider<KdsLayout>((ref) {
-//   // save on every change
-//   ref.listenSelf((_, next) {
-//     Preferences.setInt(_kKdsLayout, next.index);
-//   });
-//   // load the saved layout (fallback: grid)
-//   final saved = Preferences.getInt(_kKdsLayout);
-//   if (saved != null && saved >= 0 && saved < KdsLayout.values.length) {
-//     return KdsLayout.values[saved];
-//   }
-//   return KdsLayout.fullColumns;
-// });
-
-
 // ── Screen layout (persisted) ────────────────────────────────
 const _kKdsLayout = 'kds_layout';
 
@@ -702,7 +682,7 @@ class ScreenCommState {
   final bool enabled;
   final bool isScanning;
   final List<ConnectedScreen> myScreens; // connected
-  final List<ConnectedScreen> availableScreens; // network এ পাওয়া
+  final List<ConnectedScreen> availableScreens; // found on the network
 
   const ScreenCommState({
     this.enabled = false,
@@ -727,37 +707,19 @@ class ScreenCommState {
 class ScreenCommNotifier extends StateNotifier<ScreenCommState> {
   ScreenCommNotifier() : super(const ScreenCommState());
 
-  // void toggle() {
-  //   final enabling = !state.enabled;
-  //   if (enabling) {
-  //     // enable হলে discovery শুরু — এখন mock, পরে real network scan হবে
-  //     state = state.copyWith(
-  //       enabled: true,
-  //       myScreens: [
-  //         const ConnectedScreen(id: '1', name: 'Sandboxandroid'),
-  //       ],
-  //       availableScreens: [
-  //         const ConnectedScreen(id: '2', name: 'Kitchen Station 2'),
-  //         const ConnectedScreen(id: '3', name: 'Expo Display'),
-  //       ],
-  //     );
-  //   } else {
-  //     state = const ScreenCommState();
-  //   }
-  // }
   Future<void> toggle() async {
     final enabling = !state.enabled;
     if (enabling) {
-      // scan শুরু — loader দেখাবে
+      // scan started — show the loader
       state = state.copyWith(enabled: true, isScanning: true);
 
-      // fake network scan — পরে real discovery বসবে এখানে
+      // fake network scan — real discovery goes here later
       await Future.delayed(const Duration(seconds: 3));
 
-      // এর মধ্যে user toggle off করে দিলে কিছু করো না
+      // do nothing if the user toggled it off in the meantime
       if (!state.enabled) return;
 
-      // scan শেষ — results + loader বন্ধ
+      // scan finished — results + loader off
       state = state.copyWith(
         isScanning: false,
         myScreens: [const ConnectedScreen(id: '1', name: 'Sandboxandroid')],
@@ -807,8 +769,6 @@ final screenCommProvider =
     StateNotifierProvider<ScreenCommNotifier, ScreenCommState>((ref) {
       return ScreenCommNotifier();
     });
-
-// detail page এ কোন screen দেখানো হচ্ছে ('' মানে list view)
 final screenCommDetailProvider = StateProvider<String>((ref) => '');
 
 // ═══════════════════════════════════════════════════════════
@@ -869,7 +829,7 @@ class PrintersNotifier extends StateNotifier<List<KdsPrinter>> {
   PrintersNotifier() : super([]);
 
   void add(KdsPrinter printer) {
-    // প্রথম printer automatic default হবে
+    // the first printer automatically becomes the default
     final isFirst = state.isEmpty;
     state = [...state, printer.copyWith(isDefault: isFirst)];
   }
@@ -878,7 +838,7 @@ class PrintersNotifier extends StateNotifier<List<KdsPrinter>> {
     final wasDefault =
         state.where((p) => p.id == id).firstOrNull?.isDefault ?? false;
     var list = state.where((p) => p.id != id).toList();
-    // default টা remove হলে প্রথমটাকে default করো
+    // if the default is removed, make the first one the default
     if (wasDefault && list.isNotEmpty) {
       list = [list.first.copyWith(isDefault: true), ...list.skip(1)];
     }
@@ -943,7 +903,7 @@ class RoutingState {
 class RoutingNotifier extends StateNotifier<RoutingState> {
   RoutingNotifier() : super(_defaults);
 
-  // পরে backend থেকে আসবে — এখন static
+  // will come from the backend later — static for now
   static const defaultSources = [
     'POS',
     'Online Orders',

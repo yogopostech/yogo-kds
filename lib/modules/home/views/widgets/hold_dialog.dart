@@ -55,7 +55,7 @@ class _HoldDialogState extends ConsumerState<HoldDialog> {
     final mode = ref.watch(holdModeProvider);
     final selectedMin = ref.watch(holdSelectedMinutesProvider);
 
-    // dialog title এর জন্য order info
+    // order info for the dialog title
     final orderId = ref.watch(holdOrderIdProvider);
     ref.watch(ordersProvider);
     final order = ref
@@ -132,16 +132,6 @@ class _HoldDialogState extends ConsumerState<HoldDialog> {
                     ),
                   ),
                 ),
-                // TextButton(
-                //   onPressed: _confirm,
-                //   child: Text(
-                //     'Confirm',
-                //     style: TextStyle(
-                //       color: t.colorScheme.primary,
-                //       fontWeight: FontWeight.w700,
-                //     ),
-                //   ),
-                // ),
               ],
             ),
           ),

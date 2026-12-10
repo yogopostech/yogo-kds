@@ -44,11 +44,11 @@
 
 //     static const _kStationId = 'station_id';
 
-//   // ── Station ID (ei screen er id) ────────────────────────────
+//   // ── Station ID (this screen's id) ────────────────────────────
 //   static String get stationId => _prefs?.getString(_kStationId) ?? '';
 //   static set stationId(String v) => _prefs?.setString(_kStationId, v);
 
-//   // app open er somoy call koro — khali thakle ekbar UUID generate kore save
+//   // call on app open — if empty, generate a UUID once and save it
 //   static void ensureStationId() {
 //     final existing = _prefs?.getString(_kStationId);
 //     if (existing == null || existing.trim().isEmpty) {
@@ -124,11 +124,11 @@ class Preferences {
 
   static const _kStationId = 'station_id';
 
-  // ── Station ID (ei screen er id) ────────────────────────────
+  // ── Station ID (this screen's id) ────────────────────────────
   static String get stationId => _prefs.getString(_kStationId) ?? '';
   static set stationId(String v) => _prefs.setString(_kStationId, v);
 
-  // app open er somoy call koro — khali thakle ekbar UUID generate kore save
+  // call on app open — if empty, generate a UUID once and save it
   static void ensureStationId() {
     final existing = _prefs.getString(_kStationId);
     if (existing == null || existing.trim().isEmpty) {
@@ -142,7 +142,7 @@ class Preferences {
     await _prefs.remove(_kToken);
     await _prefs.remove(_kUserId);
     await _prefs.remove(_kDeviceName);
-    await _prefs.remove(_kDeviceDbId); // ← NEW: unpair e Mongo id o muche jabe
+    await _prefs.remove(_kDeviceDbId); // ← NEW: the Mongo id is also wiped on unpair
     await _prefs.setBool(_kPaired, false);
   }
 }

@@ -16,7 +16,7 @@
 //             Icons.light_mode_outlined,
 //             size: 18,
 //             color: theme.isDark
-//                 ? Theme.of(context).iconTheme.color?.withOpacity(0.4)
+//                 ? Theme.of(context).iconTheme.color?.withValues(alpha: 0.4)
 //                 : Theme.of(context).colorScheme.primary,
 //           ),
 //           const SizedBox(width: 6),
@@ -30,7 +30,7 @@
 //             size: 18,
 //             color: theme.isDark
 //                 ? Theme.of(context).colorScheme.primary
-//                 : Theme.of(context).iconTheme.color?.withOpacity(0.4),
+//                 : Theme.of(context).iconTheme.color?.withValues(alpha: 0.4),
 //           ),
 //         ],
 //       ),
@@ -56,7 +56,7 @@ class ThemeToggle extends ConsumerWidget {
           Icons.light_mode_outlined,
           size: 18,
           color: isDark
-              ? Theme.of(context).iconTheme.color?.withOpacity(0.4)
+              ? Theme.of(context).iconTheme.color?.withValues(alpha: 0.4)
               : Theme.of(context).colorScheme.primary,
         ),
         const SizedBox(width: 6),
@@ -70,7 +70,7 @@ class ThemeToggle extends ConsumerWidget {
           size: 18,
           color: isDark
               ? Theme.of(context).colorScheme.primary
-              : Theme.of(context).iconTheme.color?.withOpacity(0.4),
+              : Theme.of(context).iconTheme.color?.withValues(alpha: 0.4),
         ),
       ],
     );

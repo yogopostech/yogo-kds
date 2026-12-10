@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 
-
 // ====================================================================
 // CUSTOM KEYBOARD PACKAGE - COMPLETE VERSION (DIALOG-BASED)
 // Supports: Alphanumeric, Numeric, Alphabets, Decimal, Card Number
@@ -149,7 +148,7 @@ enum KeyboardType {
 //   static TextEditingController? _activeController;
 //   static FocusNode? _activeFocusNode;
 //   static RegExp? _allowRegex;
-//   static VoidCallback? _onChangeListener; // ✅ নতুন
+//   static VoidCallback? _onChangeListener; // ✅ new
 
 //   static int _cardMaxDigits = 19;
 //   static int _cardGroupSize = 4;
@@ -189,7 +188,7 @@ enum KeyboardType {
 //     _cardSeparator = cardSeparator;
 //     _activeFocusNode!.requestFocus();
 
-//     // ✅ listener reference সেভ করো এবং null-safe করো
+//     // ✅ save the listener reference and make it null-safe
 //     if (onChange != null) {
 //       _onChangeListener = () {
 //         final ctrl = _activeController;
@@ -243,7 +242,7 @@ enum KeyboardType {
 //       barrierDismissible: true,
 //       barrierColor: Colors.transparent,
 //     ).then((_) {
-//       // ✅ dialog বন্ধে listener remove করো
+//       // ✅ remove the listener when the dialog closes
 //       _removeOnChangeListener();
 //       _isShowing = false;
 //       _activeController = null;
@@ -262,7 +261,7 @@ enum KeyboardType {
 
 //   static void close() {
 //     if (_isShowing) {
-//       // ✅ close-এও listener remove করো
+//       // ✅ remove the listener on close too
 //       _removeOnChangeListener();
 //       _onChangeListener = null;
 //       _isShowing = false;
@@ -277,13 +276,12 @@ enum KeyboardType {
 //   }
 // }
 
-
 class AppKeyboard {
   static TextEditingController? _activeController;
   static FocusNode? _activeFocusNode;
   static RegExp? _allowRegex;
   static VoidCallback? _onChangeListener;
-  static BuildContext? _dialogContext; // dialog বন্ধ করতে
+  static BuildContext? _dialogContext; // used to close the dialog
 
   static int _cardMaxDigits = 19;
   static int _cardGroupSize = 4;
@@ -321,14 +319,15 @@ class AppKeyboard {
       _activeController!.addListener(_onChangeListener!);
     }
 
-    final keyboardWidth = keyboardType == KeyboardType.numeric ||
+    final keyboardWidth =
+        keyboardType == KeyboardType.numeric ||
             keyboardType == KeyboardType.numericWithDot ||
             keyboardType == KeyboardType.decimalFormatted ||
             keyboardType == KeyboardType.cardNumberFormatted
         ? 400.0
         : keyboardType == KeyboardType.alphabets
-            ? 975.0
-            : 1255.0;
+        ? 975.0
+        : 1255.0;
 
     _isShowing = true;
 
@@ -389,7 +388,7 @@ class AppKeyboard {
       _onChangeListener = null;
       _isShowing = false;
 
-      // dialog বন্ধ করো
+      // close the dialog
       if (_dialogContext != null && Navigator.canPop(_dialogContext!)) {
         Navigator.pop(_dialogContext!);
       }
@@ -772,9 +771,9 @@ class _CustomKeyboardWidgetState extends State<CustomKeyboardWidget> {
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(6),
           border: Border.all(color: Colors.white),
-          color: isDark ? Color(0xff202020) : const Color(0xffBABABA),
+          color: isDark ?const Color(0xff202020) : const Color(0xffBABABA),
         ),
-        padding: EdgeInsets.only(
+        padding:const EdgeInsets.only(
           left: horizontalPadding,
           right: horizontalPadding,
           top: verticalPadding,
@@ -1356,7 +1355,7 @@ class _CustomKeyboardWidgetState extends State<CustomKeyboardWidget> {
         Icons.backspace_outlined,
         size: 48,
         color: isDark
-            ? Color(0xffb8b8b8)
+            ? const Color(0xffb8b8b8)
             : const Color.fromARGB(255, 34, 34, 34),
       ),
     );
@@ -1417,7 +1416,7 @@ class _CustomKeyboardWidgetState extends State<CustomKeyboardWidget> {
           displayLabel ?? actionKey,
           style: TextStyle(
             color: isDark
-                ? Color(0xffb8b8b8)
+                ? const Color(0xffb8b8b8)
                 : const Color.fromARGB(255, 34, 34, 34),
             fontSize: size ?? 38,
             fontWeight: FontWeight.w900,
@@ -1446,7 +1445,7 @@ class _CustomKeyboardWidgetState extends State<CustomKeyboardWidget> {
         icon,
         size: 42,
         color: isDark
-            ? Color(0xffb8b8b8)
+            ? const Color(0xffb8b8b8)
             : const Color.fromARGB(255, 34, 34, 34),
       ),
     );
@@ -1510,7 +1509,7 @@ class _AnimatedKeyButtonState extends State<_AnimatedKeyButton> {
         duration: const Duration(milliseconds: 100),
         curve: Curves.easeInOut,
         child: Material(
-          color: isDark ? Color(0xff3b3b3b) : const Color(0xFFFFFFFF),
+          color: isDark ? const Color(0xff3b3b3b) : const Color(0xFFFFFFFF),
           borderRadius: BorderRadius.circular(6),
           elevation: 1,
           child: InkWell(

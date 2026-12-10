@@ -45,7 +45,7 @@ class PairingRepository {
         //  Preferences.deviceDbId = (device['_id'] ?? device['id'] ?? '').toString();
          Preferences.deviceDbId = (device['id'] ?? '').toString();
         Preferences.isPaired = true;
-        //socket ke notun ids diye re-register ↓↓↓
+        // re-register the socket with the new ids ↓↓↓
         SocketService.instance.reRegister();
 
         return PairingResult(success: true);

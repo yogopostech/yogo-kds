@@ -14,10 +14,10 @@ class _BumpToastState extends ConsumerState<BumpToast> {
   Widget build(BuildContext context) {
     final order = ref.watch(lastBumpedOrderProvider);
 
-    // কোনো bump হয়নি — কিছু দেখাবে না
+    // no bump yet — show nothing
     if (order == null) return const SizedBox.shrink();
 
-    // 4 second পর auto hide
+    // auto hide after 4 seconds
     Future.delayed(const Duration(seconds: 4), () {
       if (mounted && ref.read(lastBumpedOrderProvider)?.id == order.id) {
         ref.read(lastBumpedOrderProvider.notifier).state = null;
@@ -30,7 +30,7 @@ class _BumpToastState extends ConsumerState<BumpToast> {
         borderRadius: BorderRadius.circular(0),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.2),
+            color: Colors.black.withValues(alpha: 0.2),
             blurRadius: 16,
             offset: const Offset(0, 4),
           ),

@@ -68,7 +68,7 @@ class _PairingScreenState extends ConsumerState<PairingScreen> {
             borderRadius: BorderRadius.circular(20),
             boxShadow: [
               BoxShadow(
-                color: Colors.black.withOpacity(0.4),
+                color: Colors.black.withValues(alpha: 0.4),
                 blurRadius: 30,
                 offset: const Offset(0, 12),
               ),
@@ -89,7 +89,7 @@ class _PairingScreenState extends ConsumerState<PairingScreen> {
                         width: 56,
                         height: 56,
                         decoration: BoxDecoration(
-                          color: primary.withOpacity(0.12),
+                          color: primary.withValues(alpha: 0.12),
                           borderRadius: BorderRadius.circular(14),
                         ),
                         child: const Icon(Icons.lock_outline,
@@ -168,30 +168,6 @@ class _PairingScreenState extends ConsumerState<PairingScreen> {
                         }),
                       ),
                       const SizedBox(height: 20),
-
-                      // error / loading
-                      // SizedBox(
-                      //   height: 24,
-                      //   child: _loading
-                      //       ? const SizedBox(
-                      //           width: 20,
-                      //           height: 20,
-                      //           child: CircularProgressIndicator(
-                      //             strokeWidth: 2.5,
-                      //             color: primary,
-                      //           ),
-                      //         )
-                      //       : _error != null
-                      //           ? Text(
-                      //               _error!,
-                      //               style: const TextStyle(
-                      //                 color: Colors.redAccent,
-                      //                 fontSize: 28,
-                      //               ),
-                      //             )
-                      //           : null,
-                      // ),
-                                            // error / loading
                       SizedBox(
                         height: 60,
                         child: Center(

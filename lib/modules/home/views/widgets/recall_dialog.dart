@@ -9,7 +9,7 @@ class RecallDialog extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final t = Theme.of(context);
-    ref.watch(ordersProvider); // completed list বদলালে rebuild
+    ref.watch(ordersProvider); // rebuild when the completed list changes
     final completed = ref.watch(ordersProvider.notifier).completedOrders;
     final page = ref.watch(recallPageProvider);
     final expandedId = ref.watch(expandedRecallIdProvider);
@@ -48,49 +48,6 @@ class RecallDialog extends ConsumerWidget {
                     ),
                   ),
                 ),
-                // TextButton(
-                //   onPressed: completed.isEmpty
-                //       ? null
-                //       : () {
-                //           ref.read(ordersProvider.notifier).clearCompleted();
-                //           ref.read(recallPageProvider.notifier).state = 0;
-                //         },
-                //   child: Text(
-                //     'Clear Orders',
-                //     style: TextStyle(
-                //       fontSize: 28,
-                //       color: completed.isEmpty
-                //           ? t.disabledColor
-                //           : t.colorScheme.error,
-                //     ),
-                //   ),
-                // ),
-                // TextButton(
-                //   onPressed: completed.isEmpty
-                //       ? null
-                //       : () async {
-                //           await ref
-                //               .read(ordersProvider.notifier)
-                //               .clearCompleted();
-                //           ref.read(recallPageProvider.notifier).state = 0;
-                //           if (context.mounted) {
-                //             ScaffoldMessenger.of(context).showSnackBar(
-                //               const SnackBar(
-                //                 content: Text('Completed orders cleared'),
-                //               ),
-                //             );
-                //           }
-                //         },
-                //   child: Text(
-                //     'Clear Orders',
-                //     style: TextStyle(
-                //       fontSize: 28,
-                //       color: completed.isEmpty
-                //           ? t.disabledColor
-                //           : t.colorScheme.error,
-                //     ),
-                //   ),
-                // ),
                 TextButton(
                   onPressed: completed.isEmpty
                       ? null
@@ -128,9 +85,9 @@ class RecallDialog extends ConsumerWidget {
                               ],
                             ),
                           );
-                          if (yes != true) return; // No / cancel hole kichu na
+                          if (yes != true) return; // No / cancel → do nothing
 
-                          // Yes hole clear
+                          // Yes → clear
                           await ref
                               .read(ordersProvider.notifier)
                               .clearCompleted();
@@ -269,7 +226,7 @@ class _RecallRow extends StatelessWidget {
     return Container(
       margin: const EdgeInsets.only(bottom: 10),
       decoration: BoxDecoration(
-        color: t.colorScheme.surfaceContainerHighest.withOpacity(0.4),
+        color: t.colorScheme.surfaceContainerHighest.withValues(alpha: 0.4),
         borderRadius: BorderRadius.circular(12),
         border: Border.all(color: t.dividerColor),
       ),
@@ -345,7 +302,7 @@ class _RecallRow extends StatelessWidget {
             ),
           ),
 
-          // expanded details — সব item + modifier
+          // expanded details — all items + modifiers
           if (isExpanded)
             Container(
               width: double.infinity,

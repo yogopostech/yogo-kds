@@ -59,8 +59,22 @@ import 'auth_provider.dart';
 import 'settings_provider.dart';
 import 'home_provider.dart';
 
+/// Socket lifecycle lives here:
+/// - this provider is created the first time HomeScreen is shown → bind() → connect
+/// - non-autoDispose, so the socket keeps running when going to settings / HomeScreen unmounts
+/// - unpair/logout (auth false) → disconnect, pair again (auth true) → connect
+/// - app exit (ProviderScope dispose) → unbind() → disconnect
 final kdsRealtimeProvider = Provider<KdsRealtime>((ref) {
   final r = KdsRealtime(ref)..bind();
+
+  ref.listen<bool>(authProvider, (_, paired) {
+    if (paired) {
+      SocketService.instance.connect();
+    } else {
+      SocketService.instance.disconnect();
+    }
+  });
+
   ref.onDispose(r.unbind);
   return r;
 });
@@ -69,8 +83,8 @@ class KdsRealtime {
   KdsRealtime(this._ref);
   final Ref _ref;
 
-  // startup / resync burst-e sound off (server start e 24h order replay kore —
-  // oigula tei sound bajle spam hobe)
+  // sound off during the startup / resync burst (on start the server replays 24h of
+  // orders — playing a sound for each would be spam)
   DateTime _soundGateUntil =
       DateTime.now().add(const Duration(seconds: 5));
 
@@ -91,12 +105,15 @@ class KdsRealtime {
     s.onOrderRemoved = (j) => orders.applyOrderRemoved(j);
     s.onOrdersCleared = (j) => orders.applyOrdersCleared(j);
     s.onDeviceUnpaired = (_) => _handleUnpaired();
+
+    // connect AFTER the callbacks are set — so the first connect's onResync is caught too
+    s.connect();
   }
 
   void _maybePlayNewOrderSound() {
     // startup/resync burst suppress
     if (DateTime.now().isBefore(_soundGateUntil)) return;
-    // toggle off hole sound na
+    // no sound when the toggle is off
     if (!_ref.read(notificationSoundProvider)) return;
     NotificationSoundService.instance.playNewOrder();
   }
@@ -109,6 +126,7 @@ class KdsRealtime {
     s.onOrderRemoved = null;
     s.onOrdersCleared = null;
     s.onDeviceUnpaired = null;
+    s.disconnect(); // app exit
   }
 
   Future<void> _handleUnpaired() async {

@@ -27,7 +27,7 @@ class OrdersPanel extends ConsumerWidget {
           child: ListView(
             padding: const EdgeInsets.all(24),
             children: [
-              _SectionLabel('ORDER OPTIONS'),
+             const _SectionLabel('ORDER OPTIONS'),
 
               // ── Hide actions & type ──────────────────────
               _ToggleCard(

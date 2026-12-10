@@ -15,7 +15,7 @@
 //       return Container(
 //         margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
 //         decoration: BoxDecoration(
-//           color: t.colorScheme.surfaceContainerHighest.withOpacity(0.5),
+//           color: t.colorScheme.surfaceContainerHighest.withValues(alpha: 0.5),
 //           borderRadius: BorderRadius.circular(10),
 //         ),
 //         padding: const EdgeInsets.all(4),
@@ -77,7 +77,7 @@
 //             color: isActive ? t.colorScheme.surface : Colors.transparent,
 //             borderRadius: BorderRadius.circular(7),
 //             boxShadow: isActive
-//                 ? [BoxShadow(color: Colors.black.withOpacity(0.08), blurRadius: 4, offset: const Offset(0, 1))]
+//                 ? [BoxShadow(color: Colors.black.withValues(alpha: 0.08), blurRadius: 4, offset: const Offset(0, 1))]
 //                 : null,
 //           ),
 //           child: Row(
@@ -96,7 +96,7 @@
 //                 Container(
 //                   padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
 //                   decoration: BoxDecoration(
-//                     color: isActive ? primary : t.colorScheme.onSurfaceVariant.withOpacity(0.3),
+//                     color: isActive ? primary : t.colorScheme.onSurfaceVariant.withValues(alpha: 0.3),
 //                     borderRadius: BorderRadius.circular(20),
 //                   ),
 //                   child: Text(
@@ -135,13 +135,13 @@
 // final holdCount = ordersState.hold.length;
 // final completedCount = ordersState.completed.length;
 //     // final orders     = ref.watch(ordersProvider.notifier);
-//     ref.watch(ordersProvider); // orders list বদলালে tab bar rebuild হবে
+//     ref.watch(ordersProvider); // tab bar rebuilds when the orders list changes
 //     final orders = ref.read(ordersProvider.notifier);
 
 //     return Container(
 //       margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
 //       decoration: BoxDecoration(
-//         color: t.colorScheme.surfaceContainerHighest.withOpacity(0.5),
+//         color: t.colorScheme.surfaceContainerHighest.withValues(alpha: 0.5),
 //         borderRadius: BorderRadius.circular(10),
 //       ),
 //       padding: const EdgeInsets.all(4),
@@ -201,7 +201,7 @@
 //             boxShadow: isActive
 //                 ? [
 //                     BoxShadow(
-//                       color: Colors.black.withOpacity(0.08),
+//                       color: Colors.black.withValues(alpha: 0.08),
 //                       blurRadius: 4,
 //                       offset: const Offset(0, 1),
 //                     ),
@@ -229,7 +229,7 @@
 //                   decoration: BoxDecoration(
 //                     color: isActive
 //                         ? primary
-//                         : t.colorScheme.onSurfaceVariant.withOpacity(0.3),
+//                         : t.colorScheme.onSurfaceVariant.withValues(alpha: 0.3),
 //                     borderRadius: BorderRadius.circular(20),
 //                   ),
 //                   child: Text(
@@ -278,7 +278,7 @@ class KdsTabBar extends ConsumerWidget {
     return Container(
       margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
       decoration: BoxDecoration(
-        color: t.colorScheme.surfaceContainerHighest.withOpacity(0.5),
+        color: t.colorScheme.surfaceContainerHighest.withValues(alpha: 0.5),
         borderRadius: BorderRadius.circular(10),
       ),
       padding: const EdgeInsets.all(4),
@@ -338,7 +338,7 @@ class _Tab extends StatelessWidget {
             boxShadow: isActive
                 ? [
                     BoxShadow(
-                      color: Colors.black.withOpacity(0.08),
+                      color: Colors.black.withValues(alpha: 0.08),
                       blurRadius: 4,
                       offset: const Offset(0, 1),
                     ),
@@ -366,7 +366,7 @@ class _Tab extends StatelessWidget {
                   decoration: BoxDecoration(
                     color: isActive
                         ? primary
-                        : t.colorScheme.onSurfaceVariant.withOpacity(0.3),
+                        : t.colorScheme.onSurfaceVariant.withValues(alpha: 0.3),
                     borderRadius: BorderRadius.circular(20),
                   ),
                   child: Text(

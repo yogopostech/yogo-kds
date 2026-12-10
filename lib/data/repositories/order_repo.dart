@@ -1,37 +1,3 @@
-// import '../../core/network/dio_client.dart';
-// import '../../core/constants/urls.dart';
-// import '../models/kds_order.dart';
-
-// class OrdersRepository {
-//   Future<List<KdsOrder>> fetchOrders() async {
-//     final response = await DioClient.instance.get(Urls.orders);
-
-//     final body = response.data;
-//     if (body['success'] == true && body['data'] is List) {
-//       final raw = body['data'] as List;
-
-//       return raw
-//           .where((o) {
-//             // KDS এ দেখানোর যোগ্য order গুলোই রাখো
-//             final status = o['orderStatus']?.toString() ?? '';
-//             final isDeleted = o['isDeleted'] == true;
-//             final isVoid = o['isVoid'] == true;
-
-//             // cancelled / void / deleted order kitchen এ দেখানোর দরকার নেই
-//             if (isDeleted || isVoid) return false;
-//             if (status == 'CANCELLED') return false;
-
-//             return true;
-//           })
-//           .map((o) => KdsOrder.fromJson(o as Map<String, dynamic>))
-//           .toList();
-//     }
-//     return [];
-//   }
-// }
-
-// final ordersRepository = OrdersRepository();
-
 import 'package:dio/dio.dart';
 import 'package:yogo_kds/core/storage/preferences.dart';
 import 'package:yogo_kds/data/models/item_summary.dart';
@@ -115,12 +81,6 @@ class OrdersRepository {
       data: {'ready': ready},
     );
   }
-
-  // ── Bump — OPEN → COMPLETED ────────────────────────────────
-  // Future<bool> bumpOrder(String id) async {
-  //   final res = await DioClient.instance.patch(Urls.bump(id),);
-  //   return res.data['success'] == true;
-  // }
   // ── Bump — OPEN → COMPLETED ────────────────────────────────
   Future<bool> bumpOrder(String id) async {
     final res = await DioClient.instance.patch(
@@ -164,19 +124,6 @@ class OrdersRepository {
   }
 
   // ── Rename device — PATCH /api/kds-devices/:deviceId ─────────
-  // Response: { success, data: { id, name, ... } }
-  // Future<String?> renameDevice(String deviceId, String name) async {
-  //   final res = await DioClient.instance.patch(
-  //     Urls.renameDevice(deviceId),
-  //     data: {'name': name},
-  //   );
-  //   final body = res.data;
-  //   if (body['success'] == true && body['data'] is Map) {
-  //     return (body['data']['name'] ?? name).toString();
-  //   }
-  //   return null;
-  // }
-
   Future<String?> renameDevice(String deviceId, String name) async {
     final res = await DioClient.instance.patch(
       Urls.renameDevice(deviceId),
@@ -194,7 +141,7 @@ class OrdersRepository {
     return null;
   }
 
-  /// Current device info (auth token diye). device map ferot dey, na pele null.
+  /// Current device info (via the auth token). Returns the device map, or null if not found.
   Future<Map<String, dynamic>?> fetchDeviceInfo() async {
     final res = await DioClient.instance.get(Urls.deviceMe);
     final body = res.data;
@@ -204,13 +151,13 @@ class OrdersRepository {
     return null;
   }
 
-  // ── Unpair / logout — backend e device INACTIVE kore ──
+  // ── Unpair / logout — marks the device INACTIVE on the backend ──
   Future<bool> unpairDevice() async {
     final res = await DioClient.instance.post(Urls.unpair);
     return res.data['success'] == true;
   }
 
-  // ── Completed orders clear — koto ta clear holo ferot dey ──
+  // ── Clear completed orders — returns how many were cleared ──
   Future<int> clearCompletedOrders() async {
     final res = await DioClient.instance.post(Urls.clearCompleted);
     final body = res.data;

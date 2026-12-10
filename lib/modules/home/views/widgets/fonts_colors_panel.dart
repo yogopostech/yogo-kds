@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../providers/settings_provider.dart';
-import '../../../../shared/enums/order_enums.dart';
 
 class FontsColorsPanel extends ConsumerWidget {
   const FontsColorsPanel({super.key});
@@ -11,8 +10,6 @@ class FontsColorsPanel extends ConsumerWidget {
     final t = Theme.of(context);
     final fontSize = ref.watch(fontSizeProvider);
     final statusColors = ref.watch(statusColorsProvider);
-    final typeColors = ref.watch(orderTypeColorsProvider);
-
     return Column(
       children: [
         // ── Header + Restore Default ────────────────────────
@@ -59,7 +56,7 @@ class FontsColorsPanel extends ConsumerWidget {
             padding: const EdgeInsets.all(20),
             children: [
               // ══ FONT SIZE ═══════════════════════════════════
-              _SectionLabel('FONT SIZE'),
+             const _SectionLabel('FONT SIZE'),
               Container(
                 decoration: _cardDecoration(t),
                 child: Column(
@@ -110,7 +107,7 @@ class FontsColorsPanel extends ConsumerWidget {
               const SizedBox(height: 24),
 
               // ══ STATUS COLORS ═══════════════════════════════
-              _SectionLabel('STATUS COLORS'),
+             const _SectionLabel('STATUS COLORS'),
               Container(
                 decoration: _cardDecoration(t),
                 child: Column(
@@ -139,30 +136,6 @@ class FontsColorsPanel extends ConsumerWidget {
                 ),
               ),
               const SizedBox(height: 24),
-
-              // ══ ORDER TYPE ══════════════════════════════════
-              // _SectionLabel('ORDER TYPE'),
-              // Container(
-              //   decoration: _cardDecoration(t),
-              //   child: Column(
-              //     children: List.generate(OrderType.values.length, (i) {
-              //       final type = OrderType.values[i];
-              //       final isLast = i == OrderType.values.length - 1;
-              //       return Column(
-              //         children: [
-              //           _ColorRow(
-              //             label: type.label,
-              //             color: typeColors[type]!,
-              //             onChanged: (c) => ref
-              //                 .read(orderTypeColorsProvider.notifier)
-              //                 .setColor(type, c),
-              //           ),
-              //           if (!isLast) Divider(height: 1, color: t.dividerColor),
-              //         ],
-              //       );
-              //     }),
-              //   ),
-              // ),
             ],
           ),
         ),
@@ -198,7 +171,7 @@ class _SectionLabel extends StatelessWidget {
   }
 }
 
-// ── Color row — tap করলে color picker ────────────────────────────────────────
+// ── Color row — tap to open the color picker ────────────────────────────────────────
 class _ColorRow extends StatelessWidget {
   const _ColorRow({
     required this.label,

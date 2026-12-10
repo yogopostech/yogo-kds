@@ -221,68 +221,6 @@ class _OrderList extends ConsumerWidget {
                 .toList(),
           ),
         );
-
-      // ── Split — two rows by order type ────────────────────
-      // case KdsLayout.split:
-      //   final topRow =
-      //       orders.where((o) => o.type == OrderType.dineIn).toList();
-      //   final bottomRow =
-      //       orders.where((o) => o.type == OrderType.takeOut).toList();
-
-      //   Widget row(List<KdsOrder> list) => Align(
-      //         alignment: Alignment.topLeft,
-      //         child: SingleChildScrollView(
-      //           scrollDirection: Axis.horizontal,
-      //           padding: const EdgeInsets.fromLTRB(16, 6, 4, 6),
-      //           child: SingleChildScrollView(
-      //             scrollDirection: Axis.vertical,
-      //             child: IntrinsicHeight(
-      //               child: Row(
-      //                 crossAxisAlignment: CrossAxisAlignment.start,
-      //                 children: list
-      //                     .map((o) =>
-      //                         OrderTicketCard(order: o, dimmed: dimmed))
-      //                     .toList(),
-      //               ),
-      //             ),
-      //           ),
-      //         ),
-      //       );
-
-      //   return Column(
-      //     children: [
-      //       Padding(
-      //         padding: const EdgeInsets.only(left: 16, top: 8),
-      //         child: Align(
-      //           alignment: Alignment.centerLeft,
-      //           child: Text(
-      //             'DINE IN',
-      //             style: Theme.of(context).textTheme.labelSmall?.copyWith(
-      //                   letterSpacing: 1,
-      //                   fontWeight: FontWeight.w700,
-      //                 ),
-      //           ),
-      //         ),
-      //       ),
-      //       Expanded(child: row(topRow)),
-      //       Divider(height: 1, color: Theme.of(context).dividerColor),
-      //       Padding(
-      //         padding: const EdgeInsets.only(left: 16, top: 8),
-      //         child: Align(
-      //           alignment: Alignment.centerLeft,
-      //           child: Text(
-      //             'TAKE OUT',
-      //             style: Theme.of(context).textTheme.labelSmall?.copyWith(
-      //                   letterSpacing: 1,
-      //                   fontWeight: FontWeight.w700,
-      //                 ),
-      //           ),
-      //         ),
-      //       ),
-      //       Expanded(child: row(bottomRow)),
-      //     ],
-      //   );
-
       // ── Split — two rows by order type ────────────────────
       case KdsLayout.split:
         final topRow = orders.where((o) => o.type == OrderType.dineIn).toList();
@@ -290,8 +228,8 @@ class _OrderList extends ConsumerWidget {
             .where((o) => o.type == OrderType.takeOut)
             .toList();
 
-        // IntrinsicHeight baad — card er LayoutBuilder er sathe conflict kore
-        // (blank hoye jeto). Classic er moto shudhu horizontal scroll + Row.
+        // IntrinsicHeight removed — it conflicts with the card's LayoutBuilder
+        // (it went blank). Just horizontal scroll + Row, like Classic.
         Widget row(List<KdsOrder> list) => Align(
           alignment: Alignment.topLeft,
           child: SingleChildScrollView(
@@ -374,7 +312,7 @@ class _OrderList extends ConsumerWidget {
                           ),
                           child: SizedBox(
                             height:
-                                cardMinHeight, // fixed height → release bottom e
+                                cardMinHeight, // fixed height → release sits at the bottom
                             child: OrderTicketCard(
                               order: pageOrders[i],
                               dimmed: dimmed,

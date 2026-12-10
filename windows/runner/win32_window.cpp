@@ -2,6 +2,9 @@
 
 #include <dwmapi.h>
 #include <flutter_windows.h>
+#include <uxtheme.h>
+
+#pragma comment(lib, "uxtheme.lib")
 
 #include "resource.h"
 
@@ -145,6 +148,14 @@ bool Win32Window::Create(const std::wstring& title,
   }
 
   UpdateTheme(window);
+
+  // Hide the icon and title text in the title bar only. The window keeps its
+  // icon and title, so the taskbar and Alt+Tab still show them.
+  WTA_OPTIONS caption_options = {};
+  caption_options.dwFlags = WTNCA_NODRAWCAPTION | WTNCA_NODRAWICON;
+  caption_options.dwMask = WTNCA_NODRAWCAPTION | WTNCA_NODRAWICON;
+  SetWindowThemeAttribute(window, WTA_NONCLIENT, &caption_options,
+                          sizeof(caption_options));
 
   return OnCreate();
 }

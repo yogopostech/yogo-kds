@@ -1,6 +1,5 @@
 import 'dart:io';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import '../../../../providers/settings_provider.dart';
@@ -10,22 +9,6 @@ final appVersionProvider = FutureProvider<String>((ref) async {
   final info = await PackageInfo.fromPlatform();
   return '${info.version}+${info.buildNumber}';
 });
-
-// ── Local IP provider ─────────────────────────────────────────
-// final localIpProvider = FutureProvider<String>((ref) async {
-//   try {
-//     final interfaces = await NetworkInterface.list(
-//       type: InternetAddressType.IPv4,
-//       includeLinkLocal: false,
-//     );
-//     for (final iface in interfaces) {
-//       for (final addr in iface.addresses) {
-//         if (!addr.isLoopback) return addr.address;
-//       }
-//     }
-//   } catch (_) {}
-//   return 'Unavailable';
-// });
 final localIpProvider = FutureProvider<String>((ref) async {
   try {
     final interfaces = await NetworkInterface.list(
@@ -36,7 +19,7 @@ final localIpProvider = FutureProvider<String>((ref) async {
     for (final iface in interfaces) {
       for (final addr in iface.addresses) {
         if (addr.isLoopback) continue;
-        // LAN IP কে priority
+        // prioritise the LAN IP
         if (addr.address.startsWith('192.168.')) {
           return addr.address;
         }
@@ -48,7 +31,7 @@ final localIpProvider = FutureProvider<String>((ref) async {
     return 'Unavailable';
   }
 });
-// ── Device identifier — সহজ unique id ─────────────────────────
+// ── Device identifier — simple unique id ─────────────────────────
 final deviceIdProvider = Provider<String>((ref) {
   // hostname based simple identifier
   return Platform.localHostname.toUpperCase();
@@ -223,39 +206,6 @@ const SizedBox(height: 20),
     );
   }
 
-  // ── KDS Name edit dialog ────────────────────────────────────
-  // Future<void> _editKdsName(
-  //     BuildContext context, WidgetRef ref, String current) async {
-  //   final controller = TextEditingController(text: current);
-  //   final result = await showDialog<String>(
-  //     context: context,
-  //     builder: (ctx) => AlertDialog(
-  //       title: const Text('KDS Name'),
-  //       content: TextField(
-  //         controller: controller,
-  //         autofocus: true,
-  //         inputFormatters: [LengthLimitingTextInputFormatter(30)],
-  //         decoration: const InputDecoration(hintText: 'Enter station name'),
-  //       ),
-  //       actions: [
-  //         TextButton(
-  //           onPressed: () => Navigator.of(ctx).pop(),
-  //           child: const Text('Cancel'),
-  //         ),
-  //         ElevatedButton(
-  //           onPressed: () => Navigator.of(ctx).pop(controller.text.trim()),
-  //           child: const Text('Save'),
-  //         ),
-  //       ],
-  //     ),
-  //   );
-  //   if (result != null && result.isNotEmpty) {
-  //     ref.read(generalSettingsProvider.notifier).setKdsName(result);
-  //   }
-  // }
-
-
-
   Future<void> _editKdsName(
   BuildContext context,
   WidgetRef ref,
@@ -286,7 +236,7 @@ const SizedBox(height: 20),
     ),
   );
 
-  // dialog cancel / empty hole kichu korbo na
+  // do nothing if the dialog was cancelled / left empty
   if (newName == null || newName.isEmpty || newName == current) return;
 
   // ↓↓↓ EI KHANE renameKds call ↓↓↓

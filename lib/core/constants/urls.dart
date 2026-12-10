@@ -1,9 +1,6 @@
-
-
-
 // class Urls {
 //   static const String baseUrl = 'https://yogo-kds-backend.onrender.com/api';
-//   // Socket.IO server (no /api path — baseUrl theke /api baad)
+//   // Socket.IO server (no /api path — baseUrl minus /api)
 // static const String socketServer = 'https://squelchily-phylic-tamala.ngrok-free.dev';
 
 //   // Auth
@@ -37,22 +34,22 @@
 //     '$baseUrl/kds/orders/$orderId/items/$itemId/modifiers/$modifierId/ready';
 // }
 
-
-
 class Urls {
-  // static const String baseUrl = 'https://squelchily-phylic-tamala.ngrok-free.dev/api/v1';
-  static const String baseUrl = 'https://yogopos.onrender.com/api/v1';
-
-
+  // static String baseUrl =
+  //     'https://squelchily-phylic-tamala.ngrok-free.dev/api/v1'; //for  ngrok
+  // static String baseUrl = 'https://yogopos.onrender.com/api/v1'; //for   test
+  static String baseUrl = 'https://y2-dmsf.onrender.com/api/v1'; //for   Y2
+  //   static String baseUrl =
+  //       'https://yogopos-backend-1.onrender.com/api/v1'; //For Yogo Server Y1
+  //   static String baseUrl = 'https://l1.yogoeats.com/api/v1'; //for new Line 1
 
   // Socket.IO server (no /api path)
-  static const String socketServer =
-      'https://s1.yogoeats.com';
+  static const String socketServer = 'https://s1.yogoeats.com';
 
   // ── Auth ─────────────────────────────────────────────
   // static const String pair = '/sessions/pair';
   static const String deviceMe = '/kds/me';
-  static const String unpair = '/kds/unpair';
+  static const String unpair = '/kds/sessions/unpair';
 
   // ── Orders ───────────────────────────────────────────
   static const String orders = '/kds/orders';
@@ -67,17 +64,14 @@ class Urls {
   static String orderType(String id) => '/kds/orders/$id';
   static String move(String id) => '/kds/orders/$id';
 
-
   // ── Item / modifier ready ────────────────────────────
-  static String itemReady(String orderId) =>
-      '/kds/orders/$orderId';
+  static String itemReady(String orderId) => '/kds/orders/$orderId';
 
   static String modifierReady(
     String orderId,
     String itemId,
     String modifierId,
-  ) =>
-      '/kds/orders/$orderId/items/$itemId/modifiers/$modifierId/ready';
+  ) => '/kds/orders/$orderId/items/$itemId/modifiers/$modifierId/ready';
 
   // ── Device ───────────────────────────────────────────
   // PATCH /api/kds-devices/:deviceId  { name }

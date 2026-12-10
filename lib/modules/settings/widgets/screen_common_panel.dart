@@ -8,7 +8,7 @@ class ScreenCommPanel extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final detailId = ref.watch(screenCommDetailProvider);
-    // detail page নাকি list page
+    // detail page or list page
     return detailId.isEmpty
         ? const _ScreenListView()
         : _ScreenDetailView(screenId: detailId);
@@ -84,12 +84,12 @@ class _ScreenListView extends ConsumerWidget {
                 ),
               ),
 
-              // ── enabled হলে বাকি সব দেখাবে ────────────────
+              // ── show the rest only when enabled ────────────────
               if (comm.enabled) ...[
                 const SizedBox(height: 24),
 
                 // My screens
-                _SectionLabel('MY SCREEN COMMUNICATIONS'),
+               const _SectionLabel('MY SCREEN COMMUNICATIONS'),
                 if (comm.myScreens.isEmpty)
                   Padding(
                     padding: const EdgeInsets.all(12),
@@ -145,7 +145,7 @@ class _ScreenListView extends ConsumerWidget {
                 const SizedBox(height: 24),
 
                 // Available screens
-                _SectionLabel('AVAILABLE SCREENS ON NETWORK'),
+                const _SectionLabel('AVAILABLE SCREENS ON NETWORK'),
                 if (comm.availableScreens.isEmpty)
                   Padding(
                     padding: const EdgeInsets.all(12),
@@ -223,7 +223,7 @@ class _ScreenDetailView extends ConsumerWidget {
     void goBack() =>
         ref.read(screenCommDetailProvider.notifier).state = '';
 
-    // screen remove হয়ে গেলে back এ ফিরে যাও
+    // go back if the screen has been removed
     if (screen == null) {
       WidgetsBinding.instance.addPostFrameCallback((_) => goBack());
       return const SizedBox();
@@ -262,7 +262,7 @@ class _ScreenDetailView extends ConsumerWidget {
           child: ListView(
             padding: const EdgeInsets.all(20),
             children: [
-              _SectionLabel('COMMUNICATION OPTIONS'),
+            const  _SectionLabel('COMMUNICATION OPTIONS'),
               Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [

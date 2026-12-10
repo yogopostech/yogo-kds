@@ -14,7 +14,7 @@
 //   final int qty;
 //   final String category;
 //   final List<KdsModifier> modifiers;
-//   final String kitchenNote; // API থেকে — chef এর জন্য note
+//   final String kitchenNote; // from the API — note for the chef
 //   bool isReady;
 
 //   KdsOrderItem({
@@ -27,7 +27,7 @@
 //   });
 
 //   factory KdsOrderItem.fromJson(Map<String, dynamic> json) {
-//     // modifiers — API তে string এর array: ["EXTRA-SAUS"]
+//     // modifiers — an array of strings in the API: ["EXTRA-SAUS"]
 //     final modsRaw = json['modifiers'] ?? [];
 //     final mods = (modsRaw is List)
 //         ? modsRaw.map((m) {
@@ -38,7 +38,7 @@
 //           }).toList()
 //         : <KdsModifier>[];
 
-//     // quantity int/double দুটোই হতে পারে
+//     // quantity can be either int or double
 //     final q = json['quantity'] ?? 1;
 //     final qty = q is int ? q : (q as num).toInt();
 
@@ -55,13 +55,13 @@
 // // ── Order ─────────────────────────────────────────────────────
 // class KdsOrder {
 //   final String id;
-//   final String orderNumber; // ORD-10010 — card এ দেখানোর জন্য
+//   final String orderNumber; // ORD-10010 — shown on the card
 //   final String customerName;
 //   OrderType type;
 //   final String source;
 //   final DateTime placedAt;
 //   final List<KdsOrderItem> items;
-//   final String orderNote; // পুরো order এর note
+//   final String orderNote; // note for the whole order
 //   final String tableName;
 //   bool isCompleted;
 //   bool isOnHold;

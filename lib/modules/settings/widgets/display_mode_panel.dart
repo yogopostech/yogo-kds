@@ -222,7 +222,7 @@ class _SectionHeader extends StatelessWidget {
           width: 38,
           height: 38,
           decoration: BoxDecoration(
-            color: t.colorScheme.primary.withOpacity(0.12),
+            color: t.colorScheme.primary.withValues(alpha: 0.12),
             borderRadius: BorderRadius.circular(9),
           ),
           child: Icon(icon, size: 20, color: t.colorScheme.primary),
@@ -343,8 +343,8 @@ class _MiniPreview extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = Theme.of(context);
     final blockColor = isSelected
-        ? t.colorScheme.primary.withOpacity(0.7)
-        : t.colorScheme.onSurfaceVariant.withOpacity(0.4);
+        ? t.colorScheme.primary.withValues(alpha: 0.7)
+        : t.colorScheme.onSurfaceVariant.withValues(alpha: 0.4);
 
     Widget block(double w, double h) => Container(
       width: w,

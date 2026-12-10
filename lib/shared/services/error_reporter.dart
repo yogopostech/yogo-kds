@@ -1,13 +1,10 @@
-import 'package:sentry_flutter/sentry_flutter.dart';
+import 'package:flutter/foundation.dart';
 
-/// Central error reporting. Safe to call even when Sentry has no DSN /
-/// isn't initialized — it just becomes a no-op, never crashes the app.
+/// Central error reporting. There is no crash-reporting service yet, so it
+/// only writes a debug log. Plug Sentry / Crashlytics in here when needed.
 class ErrorReporter {
   static Future<void> report(Object error, [StackTrace? stack]) async {
-    try {
-      await Sentry.captureException(error, stackTrace: stack);
-    } catch (_) {
-      // reporting itself must never throw
-    }
+    debugPrint('[ERROR] $error');
+    if (stack != null) debugPrint(stack.toString());
   }
 }

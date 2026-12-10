@@ -12,10 +12,10 @@ class NotificationSoundService {
 
   Future<void> playNewOrder() async {
     try {
-      await _player.stop(); // overlap na
+      await _player.stop(); // no overlap
       await _player.play(AssetSource('sounds/notification_4.mp3'));
     } catch (_) {
-      // sound fail korle app atkabe na
+      // a sound failure must not block the app
     }
   }
 }

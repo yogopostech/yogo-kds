@@ -70,7 +70,7 @@ final routerProvider = Provider<GoRouter>((ref) {
     ],
   );
 
-  // auth state (paired) bodlale redirect abar cholbe → unpair hole /pairing
+  // redirect re-runs when auth state (paired) changes → /pairing on unpair
   ref.listen<bool>(authProvider, (_, __) => router.refresh());
 
   return router;

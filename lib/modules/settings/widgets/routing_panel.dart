@@ -34,7 +34,7 @@ class RoutingPanel extends ConsumerWidget {
               Container(
                 padding: const EdgeInsets.all(14),
                 decoration: BoxDecoration(
-                  color: t.colorScheme.primary.withOpacity(0.08),
+                  color: t.colorScheme.primary.withValues(alpha: 0.08),
                   borderRadius: BorderRadius.circular(10),
                 ),
                 child: Row(
@@ -56,7 +56,7 @@ class RoutingPanel extends ConsumerWidget {
               const SizedBox(height: 24),
 
               // ── Ordering sources ─────────────────────────
-              _SectionLabel('ORDERING SOURCES'),
+            const  _SectionLabel('ORDERING SOURCES'),
               Container(
                 decoration: _cardDecoration(t),
                 child: Column(
@@ -84,7 +84,7 @@ class RoutingPanel extends ConsumerWidget {
               // ── Categories header + bulk actions ─────────
               Row(
                 children: [
-                  Expanded(child: _SectionLabel('CATEGORIES')),
+                const  Expanded(child: _SectionLabel('CATEGORIES')),
                   TextButton(
                     onPressed: () => ref
                         .read(routingProvider.notifier)

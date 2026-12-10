@@ -82,7 +82,7 @@ class TransitionTimesPanel extends ConsumerWidget {
   }
 }
 
-// ── একটা time row — tap করলে minute picker ────────────────────────────────────
+// ── A time row — tap to open the minute picker ────────────────────────────────────
 class _TimeRow extends StatelessWidget {
   const _TimeRow({
     required this.label,
