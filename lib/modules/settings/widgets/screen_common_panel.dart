@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:yogo_kds/modules/settings/widgets/settings_card.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../providers/settings_provider.dart';
 
@@ -74,8 +75,7 @@ class _ScreenListView extends ConsumerWidget {
             padding: const EdgeInsets.all(20),
             children: [
               // ── Enable toggle ────────────────────────────
-              Container(
-                decoration: _cardDecoration(t),
+              SettingsCard(
                 child: SwitchListTile(
                   title: const Text('Screen Communication'),
                   value: comm.enabled,
@@ -97,8 +97,7 @@ class _ScreenListView extends ConsumerWidget {
                         style: t.textTheme.bodyMedium),
                   )
                 else
-                  Container(
-                    decoration: _cardDecoration(t),
+                  SettingsCard(
                     child: Column(
                       children:
                           List.generate(comm.myScreens.length, (i) {
@@ -153,8 +152,7 @@ class _ScreenListView extends ConsumerWidget {
                         style: t.textTheme.bodyMedium),
                   )
                 else
-                  Container(
-                    decoration: _cardDecoration(t),
+                  SettingsCard(
                     child: Column(
                       children: List.generate(
                           comm.availableScreens.length, (i) {
@@ -198,11 +196,6 @@ class _ScreenListView extends ConsumerWidget {
     );
   }
 
-  BoxDecoration _cardDecoration(ThemeData t) => BoxDecoration(
-        color: t.cardColor,
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: t.dividerColor),
-      );
 }
 
 // ═══════════════════════════════════════════════════════════════

@@ -1,17 +1,33 @@
 import 'package:flutter/material.dart';
+import 'package:yogo_kds/modules/settings/widgets/settings_card.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../providers/settings_provider.dart';
 
-class RoutingPanel extends ConsumerWidget {
+class RoutingPanel extends ConsumerStatefulWidget {
   const RoutingPanel({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<RoutingPanel> createState() => _RoutingPanelState();
+}
+
+class _RoutingPanelState extends ConsumerState<RoutingPanel> {
+  @override
+  void initState() {
+    super.initState();
+    // refresh the item type list each time the panel opens
+    Future.microtask(
+      () => ref.read(routingProvider.notifier).loadItemTypes(),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final t = Theme.of(context);
     final routing = ref.watch(routingProvider);
+    final notifier = ref.read(routingProvider.notifier);
 
-    final offCount =
-        routing.categories.values.where((on) => !on).length;
+    final itemTypes = routing.itemTypes;
+    final offCount = routing.hiddenItemTypeCount;
 
     return Column(
       children: [
@@ -46,7 +62,7 @@ class RoutingPanel extends ConsumerWidget {
                     Expanded(
                       child: Text(
                         'By default this screen displays all orders it receives. '
-                        'Turn off a source or category below to hide those items from this screen.',
+                        'Turn off a source or item type below to hide those items from this screen.',
                         style: t.textTheme.bodyMedium?.copyWith(fontSize: 12),
                       ),
                     ),
@@ -57,8 +73,7 @@ class RoutingPanel extends ConsumerWidget {
 
               // ── Ordering sources ─────────────────────────
             const  _SectionLabel('ORDERING SOURCES'),
-              Container(
-                decoration: _cardDecoration(t),
+              SettingsCard(
                 child: Column(
                   children: List.generate(routing.sources.length, (i) {
                     final source = routing.sources.keys.elementAt(i);
@@ -81,47 +96,85 @@ class RoutingPanel extends ConsumerWidget {
               ),
               const SizedBox(height: 28),
 
-              // ── Categories header + bulk actions ─────────
+              // ── Item types header + bulk actions ─────────
               Row(
                 children: [
-                const  Expanded(child: _SectionLabel('CATEGORIES')),
-                  TextButton(
-                    onPressed: () => ref
-                        .read(routingProvider.notifier)
-                        .enableAllCategories(),
-                    child: const Text('All on', style: TextStyle(fontSize: 12)),
-                  ),
-                  TextButton(
-                    onPressed: () => ref
-                        .read(routingProvider.notifier)
-                        .disableAllCategories(),
-                    child:
-                        const Text('All off', style: TextStyle(fontSize: 12)),
-                  ),
+                  const Expanded(child: _SectionLabel('ITEM TYPES')),
+                  if (routing.isLoadingItemTypes && itemTypes.isNotEmpty)
+                    const Padding(
+                      padding: EdgeInsets.only(right: 8),
+                      child: SizedBox(
+                        width: 14,
+                        height: 14,
+                        child: CircularProgressIndicator(strokeWidth: 2),
+                      ),
+                    ),
+                  if (itemTypes.isNotEmpty) ...[
+                    TextButton(
+                      onPressed: notifier.enableAllItemTypes,
+                      child:
+                          const Text('All on', style: TextStyle(fontSize: 12)),
+                    ),
+                    TextButton(
+                      onPressed: notifier.disableAllItemTypes,
+                      child:
+                          const Text('All off', style: TextStyle(fontSize: 12)),
+                    ),
+                  ],
                 ],
               ),
-              Container(
-                decoration: _cardDecoration(t),
-                child: Column(
-                  children: List.generate(routing.categories.length, (i) {
-                    final cat = routing.categories.keys.elementAt(i);
-                    final isLast = i == routing.categories.length - 1;
-                    return Column(
-                      children: [
-                        SwitchListTile(
-                          title: Text(cat),
-                          value: routing.isCategoryOn(cat),
-                          onChanged: (_) => ref
-                              .read(routingProvider.notifier)
-                              .toggleCategory(cat),
-                        ),
-                        if (!isLast)
-                          Divider(height: 1, color: t.dividerColor),
-                      ],
-                    );
-                  }),
-                ),
+              SettingsCard(
+                child: itemTypes.isEmpty
+                    ? _ItemTypesPlaceholder(
+                        loading: routing.isLoadingItemTypes,
+                        failed: routing.itemTypesFailed,
+                        onRetry: notifier.loadItemTypes,
+                      )
+                    : Column(
+                        children: List.generate(itemTypes.length, (i) {
+                          final type = itemTypes[i];
+                          final isLast = i == itemTypes.length - 1;
+                          return Column(
+                            children: [
+                              SwitchListTile(
+                                title: Text(type.label),
+                                value: routing.isItemTypeOn(type),
+                                onChanged: (_) =>
+                                    notifier.toggleItemType(type),
+                              ),
+                              if (!isLast)
+                                Divider(height: 1, color: t.dividerColor),
+                            ],
+                          );
+                        }),
+                      ),
               ),
+
+              // list is on screen but the refresh failed
+              if (routing.itemTypesFailed && itemTypes.isNotEmpty)
+                Padding(
+                  padding: const EdgeInsets.only(top: 10, left: 4),
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          'Could not refresh item types. Showing the last loaded list.',
+                          style: t.textTheme.bodyMedium?.copyWith(
+                            fontSize: 12,
+                            color: t.colorScheme.onSurfaceVariant,
+                          ),
+                        ),
+                      ),
+                      TextButton(
+                        onPressed: notifier.loadItemTypes,
+                        child: const Text(
+                          'Try again',
+                          style: TextStyle(fontSize: 12),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
 
               if (offCount > 0)
                 Padding(
@@ -132,7 +185,7 @@ class RoutingPanel extends ConsumerWidget {
                           size: 15, color: t.colorScheme.error),
                       const SizedBox(width: 6),
                       Text(
-                        '$offCount ${offCount == 1 ? "category is" : "categories are"} hidden from this screen',
+                        '$offCount ${offCount == 1 ? "item type is" : "item types are"} hidden from this screen',
                         style: t.textTheme.bodyMedium?.copyWith(
                           fontSize: 12,
                           color: t.colorScheme.error,
@@ -148,11 +201,53 @@ class RoutingPanel extends ConsumerWidget {
     );
   }
 
-  BoxDecoration _cardDecoration(ThemeData t) => BoxDecoration(
-        color: t.cardColor,
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: t.dividerColor),
+}
+
+// ── Shown in place of the item type list: loading / failed / none ─────────────
+class _ItemTypesPlaceholder extends StatelessWidget {
+  const _ItemTypesPlaceholder({
+    required this.loading,
+    required this.failed,
+    required this.onRetry,
+  });
+
+  final bool loading;
+  final bool failed;
+  final VoidCallback onRetry;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = Theme.of(context);
+    final Widget child;
+    if (loading) {
+      child = const SizedBox(
+        width: 22,
+        height: 22,
+        child: CircularProgressIndicator(strokeWidth: 2),
       );
+    } else {
+      child = Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(
+            failed
+                ? 'Could not load item types.'
+                : 'No item types have been set up yet.',
+            style: t.textTheme.bodyMedium?.copyWith(fontSize: 13),
+          ),
+          const SizedBox(height: 6),
+          TextButton(
+            onPressed: onRetry,
+            child: Text(failed ? 'Try again' : 'Refresh'),
+          ),
+        ],
+      );
+    }
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 24),
+      child: Center(child: child),
+    );
+  }
 }
 
 // ── Section label ─────────────────────────────────────────────────────────────

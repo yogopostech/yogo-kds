@@ -72,26 +72,19 @@ List<KdsOrder> applyRouting(List<KdsOrder> orders, RoutingState routing) {
   final result = <KdsOrder>[];
   for (final order in orders) {
     if (!routing.isSourceOn(order.source)) continue;
-    final visibleItems =
-        order.items.where((i) => routing.isCategoryOn(i.category)).toList();
-    if (visibleItems.isEmpty) continue;
-    if (visibleItems.length == order.items.length) {
+    if (!routing.hasHiddenItemTypes) {
       result.add(order);
       continue;
     }
-    result.add(KdsOrder(
-      id: order.id,
-      orderNumber: order.orderNumber,
-      customerName: order.customerName,
-      type: order.type,
-      source: order.source,
-      placedAt: order.placedAt,
-      items: visibleItems,
-      isCompleted: order.isCompleted,
-      isOnHold: order.isOnHold,
-      holdUntil: order.holdUntil,
-      completedAt: order.completedAt,
-    ));
+    final visibleItems = order.items
+        .where((i) => routing.showsItem(i.itemType))
+        .toList();
+    if (visibleItems.isEmpty) continue;
+    result.add(
+      visibleItems.length == order.items.length
+          ? order
+          : order.withItems(visibleItems),
+    );
   }
   return result;
 }
@@ -559,6 +552,20 @@ class OrdersNotifier extends StateNotifier<OrdersState> {
       }).toList(),
     );
     _refreshSummary();
+  }
+
+  // ── Item ready toggle, by the item shown on the card ────────
+  // Routing can hide some of an order's items, so the card's position is not
+  // the item's position in the order — find the item itself.
+  Future<void> toggleItemReadyFor(String orderId, KdsOrderItem shown) async {
+    final order = _find(orderId);
+    if (order == null) return;
+    var index = order.items.indexWhere((i) => identical(i, shown));
+    if (index == -1 && shown.id.isNotEmpty) {
+      index = order.items.indexWhere((i) => i.id == shown.id);
+    }
+    if (index == -1) return;
+    await toggleItemReady(orderId, index);
   }
 
   // ── Item ready toggle — item + ALL its modifiers ───────────

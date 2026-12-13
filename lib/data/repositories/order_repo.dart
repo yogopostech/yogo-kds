@@ -1,6 +1,7 @@
 import 'package:dio/dio.dart';
 import 'package:yogo_kds/core/storage/preferences.dart';
 import 'package:yogo_kds/data/models/item_summary.dart';
+import 'package:yogo_kds/data/models/item_type.dart';
 
 import '../../core/network/dio_client.dart';
 import '../../core/constants/urls.dart';
@@ -54,6 +55,24 @@ class OrdersRepository {
     return rawItems
         .map((e) => ItemSummary.fromJson(e as Map<String, dynamic>))
         .toList();
+  }
+
+  // ── Item types (routing) — GET /kds/item-types ───────────────
+  // Response: { success, data: ["veg", "non veg", "drinks", ...] }
+  Future<List<ItemType>> fetchItemTypes() async {
+    final res = await DioClient.instance.get(Urls.itemTypes);
+    final body = res.data;
+    final data = body is Map ? body['data'] : body;
+    if (data is! List) return const [];
+
+    final seen = <String>{};
+    final result = <ItemType>[];
+    for (final e in data) {
+      final type = ItemType.fromJson(e);
+      if (type.itemType.isEmpty || !seen.add(type.key)) continue;
+      result.add(type);
+    }
+    return result;
   }
 
   // ── Item ready — PATCH /kds/orders/:orderId/items/:itemId/ready ──

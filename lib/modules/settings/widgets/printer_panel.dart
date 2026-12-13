@@ -158,7 +158,7 @@ class PrintersPanel extends ConsumerWidget {
                   ),
                   const SizedBox(height: 14),
                   DropdownButtonFormField<PrinterType>(
-                    value: selectedType,
+                    initialValue: selectedType,
                     decoration:
                         const InputDecoration(labelText: 'Printer Type'),
                     items: PrinterType.values

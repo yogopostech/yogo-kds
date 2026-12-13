@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:yogo_kds/modules/settings/widgets/settings_card.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../providers/theme_provider.dart';
 
@@ -23,12 +24,7 @@ class AppearancePanel extends ConsumerWidget {
         Divider(height: 1, color: t.dividerColor),
         Padding(
           padding: const EdgeInsets.all(20),
-          child: Container(
-            decoration: BoxDecoration(
-              color: t.cardColor,
-              borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: t.dividerColor),
-            ),
+          child: SettingsCard(
             child: SwitchListTile(
               secondary: Icon(
                 isDark ? Icons.dark_mode_outlined : Icons.light_mode_outlined,

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart' show Color, debugPrint;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:yogo_kds/core/storage/preferences.dart';
+import 'package:yogo_kds/data/models/item_type.dart';
 import 'package:yogo_kds/data/repositories/order_repo.dart';
 import '../shared/enums/order_enums.dart';
 
@@ -884,24 +885,66 @@ final summaryPositionProvider = StateProvider<SummaryPosition>(
 
 class RoutingState {
   final Map<String, bool> sources; // ordering source → enabled
-  final Map<String, bool> categories; // category → enabled
+  final List<ItemType> itemTypes; // from the API
+  final Set<String> offItemTypes; // ItemType.key of the types turned off
+  final bool isLoadingItemTypes;
+  final bool itemTypesFailed; // last load failed
 
-  const RoutingState({this.sources = const {}, this.categories = const {}});
+  RoutingState({
+    this.sources = const {},
+    this.itemTypes = const [],
+    this.offItemTypes = const {},
+    this.isLoadingItemTypes = false,
+    this.itemTypesFailed = false,
+  });
 
   RoutingState copyWith({
     Map<String, bool>? sources,
-    Map<String, bool>? categories,
+    List<ItemType>? itemTypes,
+    Set<String>? offItemTypes,
+    bool? isLoadingItemTypes,
+    bool? itemTypesFailed,
   }) => RoutingState(
     sources: sources ?? this.sources,
-    categories: categories ?? this.categories,
+    itemTypes: itemTypes ?? this.itemTypes,
+    offItemTypes: offItemTypes ?? this.offItemTypes,
+    isLoadingItemTypes: isLoadingItemTypes ?? this.isLoadingItemTypes,
+    itemTypesFailed: itemTypesFailed ?? this.itemTypesFailed,
   );
 
+  // Turned-off types that are in the current list — normalized names, for
+  // matching against order items.
+  late final Set<String> _hidden = {
+    for (final t in itemTypes)
+      if (offItemTypes.contains(t.key)) t.key,
+  };
+
   bool isSourceOn(String s) => sources[s] ?? true;
-  bool isCategoryOn(String c) => categories[c] ?? true;
+  bool isItemTypeOn(ItemType t) => !offItemTypes.contains(t.key);
+
+  int get hiddenItemTypeCount => _hidden.length;
+  bool get hasHiddenItemTypes => _hidden.isNotEmpty;
+
+  /// Whether an order item of this item type is shown on this screen.
+  /// An item with no item type, or a type that is not in the list, is shown.
+  bool showsItem(String itemType) =>
+      !_hidden.contains(ItemType.normalize(itemType));
 }
 
+const _kRoutingOffItemTypes = 'routing_off_item_types';
+
 class RoutingNotifier extends StateNotifier<RoutingState> {
-  RoutingNotifier() : super(_defaults);
+  RoutingNotifier()
+    : super(
+        RoutingState(
+          sources: {for (final s in defaultSources) s: true},
+          offItemTypes: Preferences.getStringList(
+            _kRoutingOffItemTypes,
+          ).toSet(),
+        ),
+      ) {
+    loadItemTypes();
+  }
 
   // will come from the backend later — static for now
   static const defaultSources = [
@@ -910,21 +953,22 @@ class RoutingNotifier extends StateNotifier<RoutingState> {
     'DoorDash',
     'Uber Eats',
   ];
-  static const defaultCategories = [
-    'Appetizers',
-    'Curry',
-    'Tandoor',
-    'Rice & Biryani',
-    'Breads',
-    'Desserts',
-    'Drinks',
-    'Unassigned',
-  ];
 
-  static final _defaults = RoutingState(
-    sources: {for (final s in defaultSources) s: true},
-    categories: {for (final c in defaultCategories) c: true},
-  );
+  // ── Item types — from the API ──────────────────────────────
+  // On failure the list already shown is kept.
+  Future<void> loadItemTypes() async {
+    if (state.isLoadingItemTypes) return;
+    state = state.copyWith(isLoadingItemTypes: true, itemTypesFailed: false);
+    try {
+      final types = await ordersRepository.fetchItemTypes();
+      if (!mounted) return;
+      state = state.copyWith(itemTypes: types, isLoadingItemTypes: false);
+    } catch (e) {
+      debugPrint('Item types load failed: $e');
+      if (!mounted) return;
+      state = state.copyWith(isLoadingItemTypes: false, itemTypesFailed: true);
+    }
+  }
 
   void toggleSource(String source) {
     state = state.copyWith(
@@ -932,25 +976,25 @@ class RoutingNotifier extends StateNotifier<RoutingState> {
     );
   }
 
-  void toggleCategory(String category) {
-    state = state.copyWith(
-      categories: {
-        ...state.categories,
-        category: !(state.categories[category] ?? true),
-      },
-    );
+  void toggleItemType(ItemType type) {
+    final off = {...state.offItemTypes};
+    if (!off.remove(type.key)) off.add(type.key);
+    _setOff(off);
   }
 
-  void enableAllCategories() {
-    state = state.copyWith(
-      categories: {for (final c in state.categories.keys) c: true},
-    );
+  void enableAllItemTypes() {
+    final listed = {for (final t in state.itemTypes) t.key};
+    _setOff(state.offItemTypes.difference(listed));
   }
 
-  void disableAllCategories() {
-    state = state.copyWith(
-      categories: {for (final c in state.categories.keys) c: false},
-    );
+  void disableAllItemTypes() {
+    _setOff({...state.offItemTypes, for (final t in state.itemTypes) t.key});
+  }
+
+  // saved on this device, so the choice survives an app restart
+  void _setOff(Set<String> off) {
+    state = state.copyWith(offItemTypes: off);
+    Preferences.setStringList(_kRoutingOffItemTypes, off.toList());
   }
 }
 

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:yogo_kds/modules/settings/widgets/settings_card.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../providers/settings_provider.dart';
 
@@ -57,8 +58,7 @@ class FontsColorsPanel extends ConsumerWidget {
             children: [
               // ══ FONT SIZE ═══════════════════════════════════
              const _SectionLabel('FONT SIZE'),
-              Container(
-                decoration: _cardDecoration(t),
+              SettingsCard(
                 child: Column(
                   children: KdsFontSize.values.map((size) {
                     final isSelected = fontSize == size;
@@ -108,8 +108,7 @@ class FontsColorsPanel extends ConsumerWidget {
 
               // ══ STATUS COLORS ═══════════════════════════════
              const _SectionLabel('STATUS COLORS'),
-              Container(
-                decoration: _cardDecoration(t),
+              SettingsCard(
                 child: Column(
                   children: [
                     _ColorRow(
@@ -143,11 +142,6 @@ class FontsColorsPanel extends ConsumerWidget {
     );
   }
 
-  BoxDecoration _cardDecoration(ThemeData t) => BoxDecoration(
-    color: t.cardColor,
-    borderRadius: BorderRadius.circular(12),
-    border: Border.all(color: t.dividerColor),
-  );
 }
 
 // ── Section label ─────────────────────────────────────────────────────────────
@@ -273,7 +267,7 @@ class _ColorPickerDialog extends StatelessWidget {
                 spacing: 14,
                 runSpacing: 14,
                 children: _swatches.map((c) {
-                  final isSelected = c.value == current.value;
+                  final isSelected = c.toARGB32() == current.toARGB32();
                   return InkWell(
                     onTap: () => Navigator.of(context).pop(c),
                     borderRadius: BorderRadius.circular(24),

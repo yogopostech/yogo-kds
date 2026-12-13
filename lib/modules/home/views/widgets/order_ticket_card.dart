@@ -40,7 +40,7 @@ class OrderTicketCard extends ConsumerWidget {
               (_) => KdsOrderItem(
                 name: item.name,
                 qty: 1,
-                category: item.category,
+                itemType: item.itemType,
                 modifiers: item.modifiers,
                 variations: item.variations,
                 kitchenNote: item.kitchenNote,
@@ -331,7 +331,7 @@ class _ItemBlock extends ConsumerWidget {
                 ? null
                 : () => ref
                       .read(ordersProvider.notifier)
-                      .toggleItemReady(order.id, index),
+                      .toggleItemReadyFor(order.id, item),
             borderRadius: BorderRadius.circular(8),
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.start,

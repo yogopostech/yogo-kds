@@ -361,6 +361,7 @@
 // }
 
 import '../../shared/enums/order_enums.dart';
+import 'item_type.dart';
 
 // ── Modifier ──────────────────────────────────────────────────
 class KdsModifier {
@@ -418,7 +419,7 @@ class KdsOrderItem {
   final String itemId;
   final String name;
   final int qty;
-  final String category; // from `itemType`
+  final String itemType; // from `itemType` — '' when the API sends none
   final List<KdsModifier> modifiers;
   final List<KdsVariation> variations;
   final String kitchenNote;
@@ -429,7 +430,7 @@ class KdsOrderItem {
     this.itemId = '',
     required this.name,
     required this.qty,
-    this.category = 'Unassigned',
+    this.itemType = '',
     this.modifiers = const [],
     this.variations = const [],
     this.kitchenNote = '',
@@ -462,12 +463,15 @@ class KdsOrderItem {
     final q = json['quantity'] ?? 1;
     final qty = q is int ? q : (q as num).toInt();
 
+    // itemType — plain text ("food"), same values as GET /kds/item-types
+    final itemType = ItemType.fromJson(json['itemType']).itemType;
+
     return KdsOrderItem(
       id: json['id']?.toString() ?? json['_id']?.toString() ?? '',
       itemId: json['itemId']?.toString() ?? '',
       name: json['name']?.toString() ?? 'Item',
       qty: qty,
-      category: json['itemType']?.toString() ?? 'Unassigned',
+      itemType: itemType,
       modifiers: mods,
       variations: vars,
       kitchenNote: json['kitchenNote']?.toString() ?? '',
@@ -550,6 +554,26 @@ class KdsOrder {
       )?.toLocal(),
     );
   }
+
+  /// Same order, different item list (routing shows only some of the items).
+  /// The item objects are shared with the original order.
+  KdsOrder withItems(List<KdsOrderItem> items) => KdsOrder(
+    id: id,
+    orderNumber: orderNumber,
+    customerName: customerName,
+    type: type,
+    source: source,
+    placedAt: placedAt,
+    items: items,
+    orderNote: orderNote,
+    tableName: tableName,
+    tokenId: tokenId,
+    isCompleted: isCompleted,
+    isOnHold: isOnHold,
+    holdUntil: holdUntil,
+    completedAt: completedAt,
+    isCancelled: isCancelled,
+  );
 
   static OrderType _typeFromApi(String? apiType) {
     switch (apiType) {

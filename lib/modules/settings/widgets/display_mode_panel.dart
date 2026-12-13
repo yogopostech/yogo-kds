@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:yogo_kds/modules/settings/widgets/settings_card.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../providers/settings_provider.dart';
 import '../../../../providers/theme_provider.dart';
@@ -32,8 +33,7 @@ class DisplayModesPanel extends ConsumerWidget {
             padding: const EdgeInsets.all(24),
             children: [
               // ══ Theme toggle ════════════════════════════════
-              Container(
-                decoration: _cardDecoration(t),
+              SettingsCard(
                 child: SwitchListTile(
                   title: const Text('KDS Dark Theme'),
                   value: isDark,
@@ -44,8 +44,7 @@ class DisplayModesPanel extends ConsumerWidget {
               const SizedBox(height: 24),
 
               // ══ Item Summary Position ═══════════════════════
-              Container(
-                decoration: _cardDecoration(t),
+              SettingsCard(
                 child: Consumer(
                   builder: (context, ref, _) {
                     final pos = ref.watch(summaryPositionProvider);
@@ -87,8 +86,7 @@ class DisplayModesPanel extends ConsumerWidget {
                 subtitle: 'Choose how order tickets are arranged',
               ),
               const SizedBox(height: 12),
-              Container(
-                decoration: _cardDecoration(t),
+              SettingsCard(
                 child: Column(
                   children: List.generate(KdsLayout.values.length, (i) {
                     final l = KdsLayout.values[i];
@@ -118,8 +116,7 @@ class DisplayModesPanel extends ConsumerWidget {
                 subtitle: 'Hidden order types will not appear on the screen',
               ),
               const SizedBox(height: 12),
-              Container(
-                decoration: _cardDecoration(t),
+              SettingsCard(
                 child: Column(
                   children: List.generate(OrderType.values.length, (i) {
                     final type = OrderType.values[i];
@@ -146,11 +143,6 @@ class DisplayModesPanel extends ConsumerWidget {
     );
   }
 
-  BoxDecoration _cardDecoration(ThemeData t) => BoxDecoration(
-    color: t.cardColor,
-    borderRadius: BorderRadius.circular(12),
-    border: Border.all(color: t.dividerColor),
-  );
 
   Future<void> _pickSummaryPosition(
     BuildContext context,

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:yogo_kds/modules/settings/widgets/settings_card.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../providers/settings_provider.dart';
 
@@ -42,8 +43,7 @@ class OrdersPanel extends ConsumerWidget {
               const SizedBox(height: 16),
 
               // ── grouped card ─────────────────────────────
-              Container(
-                decoration: _cardDecoration(t),
+              SettingsCard(
                 child: Column(
                   children: [
                     SwitchListTile(
@@ -129,8 +129,7 @@ class OrdersPanel extends ConsumerWidget {
               ),
 
               // ── new card per send (beta) ─────────────────
-              Container(
-                decoration: _cardDecoration(t),
+              SettingsCard(
                 child: SwitchListTile(
                   title: Row(
                     children: [
@@ -171,11 +170,6 @@ class OrdersPanel extends ConsumerWidget {
     );
   }
 
-  BoxDecoration _cardDecoration(ThemeData t) => BoxDecoration(
-        color: t.cardColor,
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: t.dividerColor),
-      );
 
   Future<void> _pickItemDisplay(
       BuildContext context, WidgetRef ref, ItemDisplayMode current) async {
@@ -303,12 +297,7 @@ class _ToggleCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = Theme.of(context);
-    return Container(
-      decoration: BoxDecoration(
-        color: t.cardColor,
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: t.dividerColor),
-      ),
+    return SettingsCard(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
