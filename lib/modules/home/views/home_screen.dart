@@ -140,31 +140,24 @@ class _OrdersArea extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final tab = ref.watch(kdsTabProvider);
-    final ordersState = ref.watch(ordersProvider);
-    final visibility = ref.watch(orderTypeVisibilityProvider);
-    final routing = ref.watch(routingProvider);
-
-    // Apply order-type visibility and routing filters
-    List<KdsOrder> visible(List<KdsOrder> list) {
-      final byType = list.where((o) => visibility[o.type] ?? true).toList();
-      return applyRouting(byType, routing);
-    }
+    // order-type visibility + routing filters already applied
+    final ordersState = ref.watch(visibleOrdersProvider);
 
     switch (tab) {
       case KdsTab.open:
         return _OrderList(
-          orders: visible(ordersState.open),
+          orders: ordersState.open,
           emptyLabel: 'No open orders',
         );
       case KdsTab.completed:
         return _OrderList(
-          orders: visible(ordersState.completed),
+          orders: ordersState.completed,
           emptyLabel: 'No completed orders',
           dimmed: true,
         );
       case KdsTab.hold:
         return _OrderList(
-          orders: visible(ordersState.hold),
+          orders: ordersState.hold,
           emptyLabel: 'No orders on hold',
         );
     }

@@ -630,7 +630,7 @@ class KdsLeftDrawer extends ConsumerWidget {
     final t = Theme.of(context);
     final expanded = ref.watch(drawerExpandedProvider);
 
-    final ordersState = ref.watch(ordersProvider);
+    final ordersState = ref.watch(visibleOrdersProvider);
     final openCount = ordersState.open.length;
 
     return AnimatedContainer(

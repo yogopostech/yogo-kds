@@ -11,8 +11,8 @@ class KdsTabBar extends ConsumerWidget {
     final t = Theme.of(context);
     final active = ref.watch(kdsTabProvider);
 
-    // Watch the state so the tab bar rebuilds when any list changes
-    final ordersState = ref.watch(ordersProvider);
+    // Filtered lists (order type + routing) — counts match the board
+    final ordersState = ref.watch(visibleOrdersProvider);
     final openCount = ordersState.open.length;
     final holdCount = ordersState.hold.length;
     final completedCount = ordersState.completed.length;

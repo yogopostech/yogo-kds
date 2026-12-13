@@ -89,6 +89,28 @@ List<KdsOrder> applyRouting(List<KdsOrder> orders, RoutingState routing) {
   return result;
 }
 
+// ── Visible orders — what the board actually shows ────────────
+// Order-type visibility + routing (source / item type) applied to all three
+// lists. The board, tab bar counts and drawer badge all read this, so the
+// numbers always match the tickets on screen.
+final visibleOrdersProvider = Provider<OrdersState>((ref) {
+  final orders = ref.watch(ordersProvider);
+  final visibility = ref.watch(orderTypeVisibilityProvider);
+  final routing = ref.watch(routingProvider);
+
+  List<KdsOrder> visible(List<KdsOrder> list) => applyRouting(
+    list.where((o) => visibility[o.type] ?? true).toList(),
+    routing,
+  );
+
+  return OrdersState(
+    open: visible(orders.open),
+    hold: visible(orders.hold),
+    completed: visible(orders.completed),
+    isLoading: orders.isLoading,
+  );
+});
+
 // ── Orders state ──────────────────────────────────────────────
 class OrdersState {
   final List<KdsOrder> open;
