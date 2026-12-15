@@ -6,8 +6,6 @@ import 'package:yogo_kds/data/repositories/order_repo.dart';
 import '../shared/enums/order_enums.dart';
 
 // ── Which settings menu is selected ───────────────────────────────
-// 0=General, 1=Display Modes, 2=Transition Times, 3=Appearance,
-// 4=Fonts & Colors, 5=Screen Communication, 6=Printers
 final settingsMenuProvider = StateProvider<int>((ref) => 0);
 
 // ═══════════════════════════════════════════════════════════

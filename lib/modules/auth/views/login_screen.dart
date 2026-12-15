@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:yogo_kds/routes/app_routes.dart';
 import '../../../providers/auth_provider.dart';
 
 class PairingScreen extends ConsumerStatefulWidget {
@@ -43,7 +44,7 @@ class _PairingScreenState extends ConsumerState<PairingScreen> {
     if (!mounted) return;
 
     if (result.success) {
-      context.go('/');
+      context.go(AppRoutes.home);
     } else {
       setState(() {
         _loading = false;

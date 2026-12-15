@@ -2,7 +2,7 @@ import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:yogo_kds/routes/app_routes.dart';
+import 'package:yogo_kds/routes/app_router.dart';
 import 'core/theme/app_theme.dart';
 import 'providers/theme_provider.dart';
 

@@ -12,9 +12,6 @@ extension OrderTypeX on OrderType {
     switch (this) {
       case OrderType.dineIn:  return 'DINE IN';
       case OrderType.takeOut:     return 'TAKEOUT';
-    //   case OrderType.pickup:   return 'PICKUP';
-    //   case OrderType.delivery: return 'DELIVERY';
-    //   case OrderType.curbside: return 'CURBSIDE';
     }
   }
 }

@@ -35,7 +35,6 @@ class OrdersRepository {
       final raw = body['data'] as List;
       return raw
           .where((o) {
-            // Skip deleted / voided orders — the kitchen never needs these
             final isDeleted = o['isDeleted'] == true;
             final isVoid = o['isVoid'] == true;
             return !isDeleted && !isVoid;

@@ -36,8 +36,6 @@ class FontsColorsPanel extends ConsumerWidget {
                     ref
                         .read(orderTypeColorsProvider.notifier)
                         .restoreDefaults();
-                    // ref.read(fontSizeProvider.notifier).state =
-                    //     KdsFontSize.medium;
                     ref.read(fontSizeProvider.notifier).set(KdsFontSize.medium);
                   },
                   child: const Text(
