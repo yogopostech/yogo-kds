@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../data/models/kds_order.dart';
 import '../../../../providers/home_provider.dart';
+import '../../../../shared/enums/order_enums.dart';
 
 class RecallDialog extends ConsumerWidget {
   const RecallDialog({super.key});
@@ -36,7 +37,7 @@ class RecallDialog extends ConsumerWidget {
               children: [
                 IconButton(
                   onPressed: close,
-                  icon: const Icon(Icons.close, size: 35),
+                  icon: const Icon(Icons.close, size: 45),
                 ),
                 Expanded(
                   child: Text(
@@ -76,7 +77,7 @@ class RecallDialog extends ConsumerWidget {
                                   child: Text(
                                     'Yes',
                                     style: TextStyle(
-                                       fontSize: 20,
+                                      fontSize: 20,
                                       color: Theme.of(ctx).colorScheme.error,
                                       fontWeight: FontWeight.w700,
                                     ),
@@ -204,6 +205,61 @@ class RecallDialog extends ConsumerWidget {
   }
 }
 
+// ── Order type badge — "DINE IN · Table 5" / "TAKEOUT" ───────────────────────
+class _OrderTypeBadge extends StatelessWidget {
+  const _OrderTypeBadge({required this.order});
+
+  final KdsOrder order;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    final isDineIn = order.type == OrderType.dineIn;
+    final color = isDineIn ? scheme.primary : scheme.tertiary;
+
+    // Table only applies to dine-in; API may send "5" or "Table 5"
+    final table = order.tableName.trim();
+    final tableLabel = !isDineIn || table.isEmpty
+        ? ''
+        : table.toLowerCase().contains('table')
+        ? table
+        : 'Table $table';
+
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+      decoration: BoxDecoration(
+        color: color.withValues(alpha: 0.12),
+        borderRadius: BorderRadius.circular(8),
+        border: Border.all(color: color.withValues(alpha: 0.5)),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(
+            isDineIn ? Icons.restaurant_rounded : Icons.shopping_bag_rounded,
+            size: 20,
+            color: color,
+          ),
+          const SizedBox(width: 6),
+          Flexible(
+            child: Text(
+              tableLabel.isEmpty
+                  ? order.type.label
+                  : '${order.type.label}  ·  $tableLabel',
+              style: TextStyle(
+                fontSize: 20,
+                fontWeight: FontWeight.w700,
+                color: color,
+              ),
+              overflow: TextOverflow.ellipsis,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
 // ── Single recall row ─────────────────────────────────────────────────────────
 class _RecallRow extends StatelessWidget {
   const _RecallRow({
@@ -256,10 +312,20 @@ class _RecallRow extends StatelessWidget {
                 // customer name
                 Expanded(
                   flex: 2,
-                  child: Text(
-                    order.customerName,
-                    style: const TextStyle(fontSize: 28),
-                    overflow: TextOverflow.ellipsis,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      if (order.customerName.isNotEmpty) ...[
+                        Text(
+                          order.customerName,
+                          style: const TextStyle(fontSize: 28),
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                        const SizedBox(height: 4),
+                      ],
+                      _OrderTypeBadge(order: order),
+                    ],
                   ),
                 ),
 

@@ -77,6 +77,11 @@ class _Tab extends StatelessWidget {
           decoration: BoxDecoration(
             color: isActive ? t.colorScheme.surface : Colors.transparent,
             borderRadius: BorderRadius.circular(7),
+            // Transparent when inactive so the tab size never shifts
+            border: Border.all(
+              color: isActive ? primary : Colors.transparent,
+              width: 1.5,
+            ),
             boxShadow: isActive
                 ? [
                     BoxShadow(

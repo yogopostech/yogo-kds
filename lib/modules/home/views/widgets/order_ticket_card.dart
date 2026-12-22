@@ -95,7 +95,7 @@ class OrderTicketCard extends ConsumerWidget {
                       readyColor: readyColor,
                     ),
                     if (i != displayItems.length - 1)
-                    const  Divider(height: 1, thickness: 1, color: cardLine),
+                      const Divider(height: 1, thickness: 1, color: cardLine),
                   ],
                 ],
               ),
@@ -126,7 +126,7 @@ class OrderTicketCard extends ConsumerWidget {
                     ),
                   ),
 
-               const Divider(height: 1, thickness: 1, color: cardLine),
+                const Divider(height: 1, thickness: 1, color: cardLine),
 
                 // ══ Items ══
                 pinBottom
@@ -223,7 +223,7 @@ class _CardHeader extends ConsumerWidget {
                           overflow: TextOverflow.ellipsis,
                         ),
                       ),
-                      const SizedBox(width: 8),
+                      const SizedBox(width: 16),
                       // item count pill
                       Container(
                         padding: const EdgeInsets.symmetric(
@@ -272,8 +272,8 @@ class _CardHeader extends ConsumerWidget {
             },
             borderRadius: BorderRadius.circular(8),
             child: Container(
-              width: 34,
-              height: 34,
+              width: 54,
+              height: 54,
               decoration: BoxDecoration(
                 color: Colors.white,
                 borderRadius: BorderRadius.circular(8),
@@ -282,7 +282,7 @@ class _CardHeader extends ConsumerWidget {
               child: const Icon(
                 Icons.more_vert,
                 color: Color(0xFF1A1A1A),
-                size: 22,
+                size: 35,
               ),
             ),
           ),

@@ -1,0 +1,10 @@
+{
+    // Flutter 3.50-e flutter/material.dart deprecated; save-er somoy fixAll
+    // seta ek-ekta file-e material_ui-te bodle dey, fole type mix hoye
+    // "No Material widget found" ase. Pura project migrate na kora porjonto off.
+    "[dart]": {
+        "editor.codeActionsOnSave": {
+            "source.fixAll": "never"
+        }
+    }
+}
